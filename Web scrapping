@@ -1,0 +1,40 @@
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+
+URL = "YOUR_URL"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0"
+}
+
+def scrape_data(url):
+    response = requests.get(url, headers=HEADERS)
+
+    if response.status_code != 200:
+        print("Failed to fetch page")
+        return None
+
+    soup = BeautifulSoup(response.content, "html.parser")
+    products = []
+
+    for article in soup.find_all("article", class_="product_pod"):
+        title = article.h3.a["title"]
+        price = article.find("p", class_="price_color").text
+        availability = article.find(
+            "p", class_="instock availability"
+        ).text.strip()
+
+        products.append({
+            "Title": title,
+            "Price": price,
+            "Availability": availability
+        })
+
+    return pd.DataFrame(products)
+
+df = scrape_data(URL)
+
+if df is not None:
+    df.to_csv("scraped_products.csv", index=False)
+    print("Web Scraping Completed!")
