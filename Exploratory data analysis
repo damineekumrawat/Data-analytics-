@@ -1,0 +1,41 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def perform_eda(csv_file_path):
+
+    df = pd.read_csv(csv_file_path)
+
+    print("--- Dataset Info ---")
+    df.info()
+
+    print("\n--- Summary Statistics ---")
+    print(df.describe())
+
+    print("\n--- Missing Values ---")
+    print(df.isnull().sum())
+
+    numeric_cols = df.select_dtypes(
+        include=[np.number]
+    ).columns
+
+    if len(numeric_cols) > 0:
+        plt.figure(figsize=(10, 5))
+
+        sns.heatmap(
+            df[numeric_cols].corr(),
+            annot=True,
+            cmap="coolwarm",
+            fmt=".2f"
+        )
+
+        plt.title("Correlation Heatmap")
+        plt.tight_layout()
+        plt.savefig("eda_correlation_heatmap.png")
+        plt.show()
+
+    return df
+
+# Execute EDA
+df = perform_eda("scraped_products.csv")
